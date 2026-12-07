@@ -13,8 +13,22 @@
   const root = document.documentElement;
   const themeToggle = $("#themeToggle");
   const themeIcon = $("#themeIcon");
-  const savedTheme = localStorage.getItem("maheem-theme");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let savedTheme = null;
+  try {
+    savedTheme = window.localStorage.getItem("maheem-theme");
+  } catch {
+    // Storage can be unavailable in private or restricted browsing contexts.
+  }
   if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+
+  function persistTheme(theme) {
+    try {
+      window.localStorage.setItem("maheem-theme", theme);
+    } catch {
+      // The theme still works for the current page when storage is unavailable.
+    }
+  }
 
   function updateThemeIcon() {
     if (themeIcon) themeIcon.textContent = root.dataset.theme === "dark" ? "☼" : "☾";
@@ -24,7 +38,7 @@
 
   themeToggle?.addEventListener("click", () => {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("maheem-theme", root.dataset.theme);
+    persistTheme(root.dataset.theme);
     updateThemeIcon();
     toast(root.dataset.theme === "dark" ? "Dark mode enabled" : "Light mode enabled");
   });
@@ -43,15 +57,20 @@
     menuToggle?.setAttribute("aria-expanded", "false");
     mobileMenu?.classList.remove("open");
     mobileMenu?.setAttribute("aria-hidden", "true");
+    if (mobileMenu) mobileMenu.inert = true;
     document.body.classList.remove("menu-open");
   }
+  if (mobileMenu) mobileMenu.inert = true;
   menuToggle?.addEventListener("click", () => {
+    if (!mobileMenu) return;
     const open = !mobileMenu.classList.contains("open");
     menuToggle.classList.toggle("active", open);
     menuToggle.setAttribute("aria-expanded", String(open));
     mobileMenu.classList.toggle("open", open);
     mobileMenu.setAttribute("aria-hidden", String(!open));
+    mobileMenu.inert = !open;
     document.body.classList.toggle("menu-open", open);
+    if (open) mobileMenu.querySelector("a")?.focus();
   });
   $$("#mobileMenu a").forEach(a => a.addEventListener("click", closeMenu));
 
@@ -65,6 +84,7 @@
     });
   }, { threshold: .12 }) : null;
   if (revealObserver) $(".reveal").forEach(el => revealObserver.observe(el));
+  else $(".reveal").forEach(el => el.classList.add("visible"));
 
   // Project filters
   const filters = $$(".filter");
@@ -73,12 +93,17 @@
   function filterProjects(category) {
     let visible = 0;
     projectCards.forEach(card => {
-      const show = category === "all" || card.dataset.category.split(" ").includes(category);
+      const categories = (card.dataset.category || "").split(/\s+/).filter(Boolean);
+      const show = category === "all" || categories.includes(category);
       card.classList.toggle("hidden", !show);
       if (show) visible++;
     });
     if (count) count.textContent = `${String(visible).padStart(2, "0")} projects`;
-    filters.forEach(btn => btn.classList.toggle("active", btn.dataset.filter === category));
+    filters.forEach(btn => {
+      const active = btn.dataset.filter === category;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
   }
   filters.forEach(btn => btn.addEventListener("click", () => filterProjects(btn.dataset.filter)));
 
@@ -93,11 +118,14 @@
   let quoteIndex = 0;
   const quoteText = $("#rotatingQuote");
   $("#nextQuote")?.addEventListener("click", () => {
+    if (!quoteText) return;
     quoteIndex = (quoteIndex + 1) % quotes.length;
-    quoteText.animate(
-      [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }],
-      { duration: 400, easing: "ease" }
-    );
+    if (!reducedMotion && typeof quoteText.animate === "function") {
+      quoteText.animate(
+        [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 400, easing: "ease" }
+      );
+    }
     quoteText.textContent = quotes[quoteIndex];
   });
 
@@ -107,21 +135,51 @@
   const commandButtons = $$("#commandList button");
   const commandTrigger = $("#commandTrigger");
 
+  let commandReturnFocus = null;
+
   function openCommands() {
-    overlay?.classList.add("open");
-    overlay?.setAttribute("aria-hidden", "false");
+    if (!overlay) return;
+    commandReturnFocus = document.activeElement;
+    overlay.inert = false;
+    overlay.classList.add("open");
+    overlay.setAttribute("aria-hidden", "false");
+    commandTrigger?.setAttribute("aria-expanded", "true");
     document.body.classList.add("command-open");
     setTimeout(() => commandInput?.focus(), 80);
   }
   function closeCommands() {
+    const wasOpen = Boolean(overlay?.classList.contains("open"));
     overlay?.classList.remove("open");
     overlay?.setAttribute("aria-hidden", "true");
+    if (overlay) overlay.inert = true;
+    commandTrigger?.setAttribute("aria-expanded", "false");
     document.body.classList.remove("command-open");
     if (commandInput) commandInput.value = "";
-    commandButtons.forEach(b => b.style.display = "");
+    commandButtons.forEach(b => { b.hidden = false; });
+    if (wasOpen) {
+      const returnTarget = commandReturnFocus instanceof HTMLElement ? commandReturnFocus : commandTrigger;
+      if (returnTarget?.isConnected) returnTarget.focus();
+      commandReturnFocus = null;
+    }
   }
+  if (overlay) overlay.inert = true;
   commandTrigger?.addEventListener("click", openCommands);
   overlay?.addEventListener("click", e => { if (e.target === overlay) closeCommands(); });
+  overlay?.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const focusable = [...overlay.querySelectorAll("input:not([disabled]), button:not([disabled]):not([hidden]), a[href]:not([hidden])")]
+      .filter(el => el.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
 
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -137,7 +195,7 @@
   commandInput?.addEventListener("input", () => {
     const query = commandInput.value.toLowerCase().trim();
     commandButtons.forEach(btn => {
-      btn.style.display = btn.textContent.toLowerCase().includes(query) ? "" : "none";
+      btn.hidden = !btn.textContent.toLowerCase().includes(query);
     });
   });
 
@@ -167,7 +225,7 @@
   }
 
   // Magnetic interactions on desktop
-  if (matchMedia("(pointer:fine)").matches) {
+  if (matchMedia("(pointer:fine)").matches && !reducedMotion) {
     $$(".magnetic").forEach(el => {
       el.addEventListener("mousemove", e => {
         const r = el.getBoundingClientRect();
@@ -186,7 +244,7 @@
   const dot = $("#cursorDot");
   const ring = $("#cursorRing");
 
-  if (matchMedia("(pointer:fine)").matches && dot && ring) {
+  if (matchMedia("(pointer:fine)").matches && !reducedMotion && dot && ring) {
 
     /*
      * The small circular food is the actual mouse pointer.
@@ -649,11 +707,6 @@
       ring.style.top = `${cy}px`;
 
       /*
-       * Cat rotation based on movement direction.
-       */
-      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-
-      /*
        * Keep the cat mostly facing the food.
        */
       let faceScale = 1;
@@ -809,7 +862,6 @@
   // Interactive particle/space background
   const canvas = $("#spaceCanvas");
   const ctx = canvas?.getContext("2d");
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let particles = [];
   if (canvas && ctx && !reducedMotion) {
     const resize = () => {
@@ -832,7 +884,10 @@
     resize();
     addEventListener("resize", resize, { passive: true });
 
+    let animationFrame = 0;
     const draw = () => {
+      animationFrame = 0;
+      if (document.hidden) return;
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       const isDark = root.dataset.theme !== "light";
       particles.forEach(p => {
@@ -846,8 +901,12 @@
         ctx.fillStyle = isDark ? `rgba(180,155,255,${p.a})` : `rgba(99,0,13,${p.a * .65})`;
         ctx.fill();
       });
-      requestAnimationFrame(draw);
+      animationFrame = requestAnimationFrame(draw);
     };
+    const startAnimation = () => {
+      if (!document.hidden && !animationFrame) draw();
+    };
+    document.addEventListener("visibilitychange", startAnimation);
     draw();
   }
 
