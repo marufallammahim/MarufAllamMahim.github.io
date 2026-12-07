@@ -83,8 +83,8 @@
       }
     });
   }, { threshold: .12 }) : null;
-  if (revealObserver) $(".reveal").forEach(el => revealObserver.observe(el));
-  else $(".reveal").forEach(el => el.classList.add("visible"));
+  if (revealObserver) document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
+  else document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
 
   // Project filters
   const filters = $$(".filter");
