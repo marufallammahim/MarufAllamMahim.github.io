@@ -58,51 +58,26 @@ Languages
 
 🚀 Featured Projects
 
-🤖 Meemo
+### Meemo
+An experimental Android digital assistant exploring voice and text interactions, device capabilities and optional AI integrations.
 
-An experimental Android digital assistant.
+### MindVault Archive
+An offline-first personal knowledge workspace for notes, tasks and connected information.
 
-Meemo is one of my main projects, focused on exploring how a personal digital assistant can make everyday interactions simpler and more useful.
+### RGB Remote
+An Android app for controlling compatible RGB LED lighting, with Flutter UI and native Android integration.
 
-Exploring:
+### Used Laptop Buying Guidelines
+A client-side guide for inspecting second-hand Windows laptops and recording checks locally. Repository access is currently restricted.
 
-- Android Development
-- APIs
-- Automation
-- Human-Computer Interaction
-- Personal Productivity
+### System Monitor Premium
+A GNOME Shell extension for system telemetry such as CPU, memory, storage, battery and supported sensors.
 
----
+### Show Connection Speed
+A desktop utility for displaying live network transfer activity.
 
-🎵 Echo-Music
-
-An Android music application project.
-
-Echo-Music is a practical project through which I explore Android development, application architecture, interfaces, APIs, and digital music experiences.
-
-Exploring:
-
-- Android Development
-- UI/UX
-- APIs
-- Application Architecture
-- Music Experiences
-
----
-
-🎬 আষাঢ়ে ফানুস
-
-A creative storytelling project.
-
-A project focused on storytelling, imagination, observation, and creative expression — representing the side of my work that exists beyond programming.
-
-Exploring:
-
-- Storytelling
-- Creative Writing
-- Visual Narrative
-- Imagination
-- Observation
+### ThoughtsDrafts
+A creative writing project for collecting and developing written ideas.
 
 ---
 
