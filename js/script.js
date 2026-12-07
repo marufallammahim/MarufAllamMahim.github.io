@@ -52,13 +52,15 @@
   // Mobile menu
   const menuToggle = $("#menuToggle");
   const mobileMenu = $("#mobileMenu");
-  function closeMenu() {
+  function closeMenu(restoreFocus = false) {
     menuToggle?.classList.remove("active");
     menuToggle?.setAttribute("aria-expanded", "false");
+    menuToggle?.setAttribute("aria-label", "Open navigation menu");
     mobileMenu?.classList.remove("open");
     mobileMenu?.setAttribute("aria-hidden", "true");
     if (mobileMenu) mobileMenu.inert = true;
     document.body.classList.remove("menu-open");
+    if (restoreFocus) menuToggle?.focus();
   }
   if (mobileMenu) mobileMenu.inert = true;
   menuToggle?.addEventListener("click", () => {
@@ -66,6 +68,7 @@
     const open = !mobileMenu.classList.contains("open");
     menuToggle.classList.toggle("active", open);
     menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
     mobileMenu.classList.toggle("open", open);
     mobileMenu.setAttribute("aria-hidden", String(!open));
     mobileMenu.inert = !open;
@@ -188,7 +191,7 @@
     }
     if (e.key === "Escape") {
       closeCommands();
-      closeMenu();
+      closeMenu(true);
     }
   });
 
@@ -779,7 +782,7 @@
           if (catHead) {
             catHead.style.transformOrigin = "37px 30px";
             catHead.style.transform =
-              `translate(0, ${headDown}px) scaleX(${faceScale})`;
+              `translate(0, ${headDown}px)`;
           }
 
           /*
