@@ -1,10 +1,11 @@
 name: Portfolio quality checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-      - "fix/**"
+      - "feat/**"
   pull_request:
     branches:
       - main
@@ -13,20 +14,24 @@ permissions:
   contents: read
 
 jobs:
-  static-checks:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
+      - name: Install dependencies
+        run: npm install
+      - name: Check legacy JavaScript syntax
         run: node --check js/script.js
-      - name: Run portfolio smoke tests
-        run: node --test
-      - name: Check patch whitespace
-        run: git diff --check origin/main...HEAD
+      - name: Run source-level tests
+        run: npm test
+      - name: Build production bundle
+        run: npm run build
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile Chromium browser tests
+        run: npm run test:e2e
