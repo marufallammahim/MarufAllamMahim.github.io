@@ -9,7 +9,7 @@
   <meta property="og:title" content="MARUF ALLAM MAHIM — MAHEEM's PORTFOLIO">
   <meta property="og:description" content="Developer • Novelist • Writer • Observer • Problem Solver">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://MarufAllamMahim.github.io/">
+  <meta property="og:url" content="https://marufallammahim.github.io/">
   <meta name="google-site-verification" content="VFd_uQuJEX0oYqwPrYd0XDRP-dD1o-F6LyBwrhhLYCM">
   <title>MARUF ALLAM MAHIM — MAHEEM's PORTFOLIO</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -20,6 +20,8 @@
   <link rel="stylesheet" href="css/responsive-fix.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
   <div class="preloader" id="preloader" aria-hidden="true">
     <div class="loader-mark">M<span>.</span></div>
     <div class="loader-line"><i></i></div>
@@ -50,27 +52,27 @@
         <span id="themeIcon">☼</span>
       </button>
 
-      <button class="icon-button command-trigger" id="commandTrigger" type="button" aria-label="Open command palette" title="Command palette">
+      <button class="icon-button command-trigger" id="commandTrigger" type="button" aria-label="Open command palette" aria-controls="commandOverlay" aria-haspopup="dialog" aria-expanded="false" title="Command palette">
         <span>⌘</span>
       </button>
 
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-controls="mobileMenu" aria-expanded="false">
         <span></span>
         <span></span>
       </button>
     </div>
   </header>
 
-  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true" inert>
     <a href="#about">01 — About</a>
     <a href="#skills">02 — Skills</a>
     <a href="#projects">03 — Projects</a>
     <a href="#journey">04 — Journey</a>
     <a href="#mind">05 — From My Mind</a>
     <a href="#contact">06 — Contact</a>
-  </div>
+  </nav>
 
-  <main>
+  <main id="main-content">
 
     <section class="hero section" id="home">
       <div class="hero-orb orb-a"></div>
@@ -353,14 +355,14 @@
 
       <div class="project-toolbar reveal">
         <div class="filters" role="group" aria-label="Project filters">
-          <button class="filter active" data-filter="all">All</button>
-          <button class="filter" data-filter="android">Android</button>
-          <button class="filter" data-filter="productivity">Productivity</button>
-          <button class="filter" data-filter="web">Web</button>
-          <button class="filter" data-filter="linux">Linux</button>
-          <button class="filter" data-filter="utility">Utilities</button>
-          <button class="filter" data-filter="creative">Creative</button>
-          <button class="filter" data-filter="experimental">Experimental</button>
+          <button class="filter active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" type="button" data-filter="android" aria-pressed="false">Android</button>
+          <button class="filter" type="button" data-filter="productivity" aria-pressed="false">Productivity</button>
+          <button class="filter" type="button" data-filter="web" aria-pressed="false">Web</button>
+          <button class="filter" type="button" data-filter="linux" aria-pressed="false">Linux</button>
+          <button class="filter" type="button" data-filter="utility" aria-pressed="false">Utilities</button>
+          <button class="filter" type="button" data-filter="creative" aria-pressed="false">Creative</button>
+          <button class="filter" type="button" data-filter="experimental" aria-pressed="false">Experimental</button>
         </div>
         <span class="project-count" id="projectCount">07 projects</span>
       </div>
@@ -909,6 +911,7 @@
     class="command-overlay"
     id="commandOverlay"
     aria-hidden="true"
+    inert
   >
 
     <div
@@ -925,6 +928,7 @@
         <input
           id="commandInput"
           type="text"
+          aria-label="Search commands"
           placeholder="Type a command..."
           autocomplete="off"
         >
@@ -936,7 +940,7 @@
         id="commandList"
       >
 
-        <button data-command="about">
+        <button type="button" data-command="about">
 
           <kbd>01</kbd>
 
@@ -948,7 +952,7 @@
 
         </button>
 
-        <button data-command="projects">
+        <button type="button" data-command="projects">
 
           <kbd>02</kbd>
 
@@ -960,7 +964,7 @@
 
         </button>
 
-        <button data-command="skills">
+        <button type="button" data-command="skills">
 
           <kbd>03</kbd>
 
@@ -972,7 +976,7 @@
 
         </button>
 
-        <button data-command="mind">
+        <button type="button" data-command="mind">
 
           <kbd>04</kbd>
 
@@ -984,7 +988,7 @@
 
         </button>
 
-        <button data-command="contact">
+        <button type="button" data-command="contact">
 
           <kbd>05</kbd>
 
@@ -996,7 +1000,7 @@
 
         </button>
 
-        <button data-command="theme">
+        <button type="button" data-command="theme">
 
           <kbd>06</kbd>
 
