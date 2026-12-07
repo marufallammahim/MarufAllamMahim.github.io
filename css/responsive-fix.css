@@ -72,3 +72,31 @@ button, a { -webkit-tap-highlight-color:transparent; }
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* Accessibility and reduced-motion refinements */
+.skip-link {
+  position: fixed;
+  z-index: 2000;
+  top: 12px;
+  left: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--purple-soft);
+  border-radius: 8px;
+  background: var(--surface, #17131f);
+  color: var(--text, #fff);
+  transform: translateY(calc(-100% - 16px));
+  transition: transform .2s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+  .cursor-dot,
+  .cursor-ring {
+    display: none !important;
+  }
+}
